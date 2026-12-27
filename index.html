@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NMAT OS</title>
+<meta name="claude:search" content="Study app for the Philippine NMAT medical admission test, in navy and white like the computer-based exam window. Lessons, drills and timed mock exams all open in that same window. Also a countdown to test day, an anatomy figure whose organs turn red as each subtest improves, a daily plan, spaced review and a score estimate.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#001f52"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+</head>
+<body>
+<header class="top" id="top">
+  <a class="name" href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.4A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.8c0 6-8.5 11.1-8.5 11.1z"/></svg>NMAT OS</a>
+  <nav class="tabs" aria-label="Main">
+    <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15.3 4 9.7A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.7C20 15.3 12 20 12 20z"/></svg>Today</a>
+    <a href="#practice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.2L16.3 4.5a2.2 2.2 0 0 1 3.2 3.2L8.2 19z"/></svg>Practice</a>
+    <a href="#mocks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM12 9.5v4l2.5 1.5M9.5 2.8h5"/></svg>Mocks</a>
+    <a href="#review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5a8 8 0 1 0 2.5-6.3M4 4.5v4h4"/></svg>Review<span class="due" id="due" hidden></span></a>
+    <a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.8C10 5.300 7 4.800 4 5.300v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500v-13c-3-.5-6 0-8 1.500zM12 6.800v13"/></svg>Learn</a>
+    <a href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 20v-5M12 20V9.500M18.500 20V4"/></svg>Progress</a>
+  </nav>
+  <button class="plain set" type="button" data-act="settings">Settings</button>
+</header>
+<main id="app" tabindex="-1"></main>
+<dialog id="dlg"></dialog>
+<div id="defs"></div>
+<script src="gen.js"></script>
+<script src="bank.js"></script>
+<script src="bank2.js"></script>
+<script src="bank3.js"></script>
+<script src="bank4.js"></script>
+<script src="learn.js"></script>
+<script src="notes3.js"></script>
+<script src="notes4.js"></script>
+<script src="lessons.js"></script>
+<script src="lessons2.js"></script>
+<script src="lessons3.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script>navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.()</script>
+</body>
+</html>
