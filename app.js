@@ -23,7 +23,7 @@ const okSession = s => s && /^[\w-]+$/.test(s.id) && Number.isFinite(s.at) && Ar
 const sig = s => s.it.join() + JSON.stringify(Object.entries(s.why || {}).sort());
 function loadAI() { for (const b of Object.values(ai)) { const T = SUBS[b.s] && SUBS[b.s].topics[b.t]; if (T && Array.isArray(b.items)) for (const x of b.items) if (/^a:\w+$/.test(x.id) && Array.isArray(x.d)) N.AI[x.id] = { id: x.id, s: b.s, t: b.t, q: esc(x.q), c: esc(x.c), d: x.d.map(esc), why: esc(x.why) }; } }
 function recount() { for (const id in sessions) if (!okSession(sessions[id])) delete sessions[id]; D = N.derive(sessions); }
-const keep = () => LS.set('nmat-os-v1', { prof, sessions, ai, lib, dirty: [...dirty] });
+const keep = () => { LS.set('nmat-os-v1', { prof, sessions, ai, lib, dirty: [...dirty] }); gpush(); };
 function save(id) { dirty.add(id); keep(); flush(); }
 const clean = x => JSON.parse(JSON.stringify(x));
 
@@ -290,7 +290,7 @@ function fillDetail(d) {
 // A run is one sitting: a drill with answers shown as you go, or a timed test. It survives a reload.
 let last = 0;
 const part = () => run.parts[run.p], cur = () => part().keys[run.i], mins = m => m * 6e4;
-const stash = () => { savedAt = Date.now(); if (run) LS.set('nmat-run', run); else LS.del('nmat-run'); };
+const stash = () => { savedAt = Date.now(); LS.set('nmat-runat', savedAt); gpush(); if (run) LS.set('nmat-run', run); else LS.del('nmat-run'); };
 function begin(r) { run = { id: uid(), at: Date.now(), p: 0, i: 0, a: {}, m: {}, f: {}, ok: {}, used: 0, brk: 0, pre: 0, fin: 0, state: r.test ? 'intro' : 'go', ...r }; run.parts.forEach(p => { p.keys = p.keys.filter(item); }); if (!run.parts[0].keys.length) { run = null; return; } if (dlg.open) dlg.close(); last = Date.now(); unfilter(); stash(); paintRun(true); }
 function startDrill(s, t, n, q, title, weights, re) {
   const keys = t ? N.draw(s, t, n, D.seen, new Set(), re) : N.drawSub(s, n, D.seen, new Set(), weights);
@@ -482,7 +482,7 @@ async function write(b) {
 function settings() {
   const l = prof.last || {}; dlg.className = '';
   dlg.innerHTML = `<form id="set" method="dialog"><h2>Settings</h2><label>What should this app call you?<input type="text" name="name" maxlength="30" autocomplete="given-name" value="${esc(prof.name)}"></label><label>Exam date<select name="exam">${[...new Set([...DATES, prof.exam])].sort().map(d => `<option value="${d}" ${d === prof.exam ? 'selected' : ''}>${long(d)}</option>`).join('')}</select></label><label>Classes resume<input type="date" name="school" value="${prof.school}" required></label><div class="two"><label>Minutes a day on break<input type="number" name="minBreak" min="30" max="480" step="5" value="${prof.minBreak}" required></label><label>Minutes a day in school<input type="number" name="minSchool" min="15" max="240" step="5" value="${prof.minSchool}" required></label></div>
-  <fieldset><legend>Last NMAT result</legend><div class="two">${KEYS.map(s => `<label>${SUBS[s].name}<input type="number" name="${s}" min="200" max="800" value="${l[s] ?? ''}"></label>`).join('')}<label>General score<input type="number" name="gps" min="200" max="800" value="${l.gps ?? ''}"></label><label>Percentile<input type="number" name="pr" min="1" max="99" value="${l.pr ?? ''}"></label></div><p class="fine">Fill in all ten to use them, or leave all ten empty.</p></fieldset><fieldset><legend>Use it offline</legend>${window.claude ? '<p class="fine">The offline copy is one file with the whole app and your progress inside. Save it on your computer, then double-click it. It opens with no internet.</p>' : '<p class="fine">This copy works with no internet. To add this work to your Claude version, save a progress file here and load it there.</p>'}<div class="line">${window.claude ? '<button type="button" class="btn" data-act="offline">Save offline copy</button>' : ''}<button type="button" class="btn" data-act="export">Save progress file</button></div><label>Load a progress file<input type="file" id="load" accept=".txt,text/plain"></label><p class="fine" id="offsay" role="status"></p></fieldset><p class="fine" id="seterr" role="alert"></p><p class="fine">${syncText()}</p><div class="line"><button type="submit" class="btn blue">Save</button><button type="button" class="btn" data-act="dclose">Cancel</button></div></form>`;
+  <fieldset><legend>Last NMAT result</legend><div class="two">${KEYS.map(s => `<label>${SUBS[s].name}<input type="number" name="${s}" min="200" max="800" value="${l[s] ?? ''}"></label>`).join('')}<label>General score<input type="number" name="gps" min="200" max="800" value="${l.gps ?? ''}"></label><label>Percentile<input type="number" name="pr" min="1" max="99" value="${l.pr ?? ''}"></label></div><p class="fine">Fill in all ten to use them, or leave all ten empty.</p></fieldset>${gHtml()}<fieldset><legend>Use it offline</legend>${window.claude ? '<p class="fine">The offline copy is one file with the whole app and your progress inside. Save it on your computer, then double-click it. It opens with no internet.</p>' : '<p class="fine">This copy works with no internet. To add this work to your Claude version, save a progress file here and load it there.</p>'}<div class="line">${window.claude ? '<button type="button" class="btn" data-act="offline">Save offline copy</button>' : ''}<button type="button" class="btn" data-act="export">Save progress file</button></div><label>Load a progress file<input type="file" id="load" accept=".txt,text/plain"></label><p class="fine" id="offsay" role="status"></p></fieldset><p class="fine" id="seterr" role="alert"></p><p class="fine">${syncText()}</p><div class="line"><button type="submit" class="btn blue">Save</button><button type="button" class="btn" data-act="dclose">Cancel</button></div></form>`;
   dlg.showModal(); dlg.scrollTop = 0;
 }
 function saveSettings(form) {
@@ -531,6 +531,41 @@ async function loadIn(file) {
   $('#offsay').textContent = n < 0 ? 'That is not an NMAT OS progress file.' : n ? `${plural(n, 'sitting')} added.` : 'Nothing new in that file. Everything was already here.';
 }
 
+// ---------- every device (secret GitHub gist) ----------
+// One progress file in a secret gist. A device pulls it, merges with join() (safe in any order), then pushes. Open runs travel too.
+// shortcut: a run you discard on one device stays open on the others until you discard it there; the gist list is read once, first 100 only.
+const GK = 'nmat-gist', GNAME = 'NMAT OS progress', GFILE = 'progress.json';
+let gOn = LS.get(GK), gTimer = 0, gBusy = false, gAgain = false, gMsg = '';
+const gsay = t => { gMsg = t; const el = $('#gsay'); if (el) el.textContent = t; };
+const gh = (path, o = {}) => fetch('https://api.github.com' + path, { ...o, headers: { Authorization: 'Bearer ' + gOn.token, Accept: 'application/vnd.github+json', ...(o.body ? { 'Content-Type': 'application/json' } : {}) } }).then(r => { if (!r.ok) throw { code: r.status }; return r.json(); });
+function gpush() { if (gOn && !gTimer) gTimer = setTimeout(gsync, 10000); }
+async function gsync() {
+  clearTimeout(gTimer); gTimer = 0; if (!gOn) return false; if (gBusy) { gAgain = true; return false; } gBusy = true; let ok = false;
+  try {
+    if (!gOn.id) { gOn.id = (await gh('/gists?per_page=100')).find(g => g.description === GNAME)?.id; if (gOn.id) LS.set(GK, gOn); }
+    let mine = '', changed = false;
+    if (gOn.id) {
+      const f = (await gh('/gists/' + gOn.id)).files?.[GFILE]; mine = f ? f.truncated ? await (await fetch(f.raw_url)).text() : f.content : '';
+      let x = null; try { x = JSON.parse(mine); } catch {}
+      if (x) {
+        const before = JSON.stringify([prof, sessions, ai]), la = LS.get('nmat-runat') || 0;
+        join(x); changed = before !== JSON.stringify([prof, sessions, ai]);
+        if (run && sessions[run.id]) { run = null; stash(); changed = true; } // finished on another device
+        else if (!run && x.run && x.runAt > la && !sessions[x.run.id] && x.run.parts?.every(p => p.keys.every(item))) { run = x.run; last = Date.now(); LS.set('nmat-run', run); LS.set('nmat-runat', x.runAt); paintRun(true); }
+        if (changed && !run) refresh();
+      }
+    }
+    const out = JSON.stringify({ prof, sessions, ai, lib, run, runAt: LS.get('nmat-runat') || 0 });
+    if (out !== mine) { const body = JSON.stringify({ description: GNAME, public: false, files: { [GFILE]: { content: out } } }); const g = await gh(gOn.id ? '/gists/' + gOn.id : '/gists', { method: gOn.id ? 'PATCH' : 'POST', body }); if (!gOn.id) { gOn.id = g.id; LS.set(GK, gOn); } }
+    gsay('Synced at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.'); ok = true;
+  } catch (e) {
+    gsay(e?.code === 401 || e?.code === 403 || e?.code === 404 ? 'GitHub did not accept that token. Make a new one with the gist permission and paste it again.' : 'Not synced yet. Kept on this device and trying again.');
+    if (!(e?.code >= 400 && e.code < 500)) gTimer = setTimeout(gsync, 60000);
+  }
+  gBusy = false; if (gAgain) { gAgain = false; gpush(); } return ok;
+}
+const gHtml = () => window.claude ? '' : `<fieldset><legend>Keep progress on every device</legend>${gOn ? `<p class="fine" id="gsay">${esc(gMsg || 'Turned on. Your progress and any unfinished test follow you to every device that has this on.')}</p><div class="line"><button type="button" class="btn" data-act="gnow">Sync now</button><button type="button" class="btn" data-act="goff">Turn off on this device</button></div>` : `<p class="fine">Saves your progress and your unfinished test to a secret GitHub gist, so any phone or computer can pick up where you stopped. On github.com open Settings, Developer settings, Personal access tokens, and make a classic token with only the gist permission. Paste it here, then do the same on your other devices. The token stays on this device.</p><label>GitHub token<input type="password" id="gtoken" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="line"><button type="button" class="btn blue" data-act="gon">Turn on</button></div><p class="fine" id="gsay" role="status"></p>`}</fieldset>`;
+
 // ---------- routing and events ----------
 const VIEWS = { today: vToday, practice: vPractice, mocks: vMocks, review: vReview, learn: vLearn, progress: vProgress, result: vResult, lesson: vLesson };
 const route = () => { const [v, ...r] = location.hash.slice(1).split('-'); return [VIEWS[v] ? v : 'today', r.join('-')]; };
@@ -555,6 +590,8 @@ addEventListener('hashchange', () => turn(() => paint(true)));
 
 const slide = b => { const l = [...b.parentNode.children]; b.parentNode.style.setProperty('--i', l.indexOf(b)); l.forEach(x => x.setAttribute('aria-pressed', x === b)); }, fillRange = x => x.style.setProperty('--v', (x.value - 200) / 6 + '%');
 const ACT = {
+  gon: async b => { const t = $('#gtoken').value.trim(); if (!t) return gsay('Paste the token first.'); gOn = { token: t }; b.disabled = true; gsay('Connecting…'); if (await gsync()) { LS.set(GK, gOn); dlg.close(); settings(); } else { gOn = null; b.disabled = false; } },
+  gnow: async b => { b.disabled = true; gsay('Syncing…'); await gsync(); b.disabled = false; }, goff: () => { gOn = null; gMsg = ''; LS.del(GK); dlg.close(); settings(); },
   settings, dclose: () => dlg.close(), offline: b => saveOut(b, copyFile, 'NMAT OS offline.html'), export: b => saveOut(b, pack, `NMAT OS progress ${today}.txt`), quest: b => startQuest(+b.dataset.i), mock: b => startTest(b.dataset.k), review: () => startReview(20),
   drill: b => { const s = b.dataset.s, t = b.dataset.t !== undefined ? Object.keys(SUBS[s].topics)[b.dataset.t] : null; startDrill(s, t, +b.dataset.n || size); },
   size: b => { size = +b.dataset.k; LS.set('nmat-size', size); slide(b); },
@@ -592,12 +629,12 @@ addEventListener('keydown', e => {
 });
 // Menus open under their own button. The browser closes them on Escape or a click outside.
 addEventListener('beforetoggle', e => { const p = e.target, b = p.id && e.newState === 'open' && $(`[popovertarget="${p.id}"]`); if (!b) return; const r = b.getBoundingClientRect(), w = Math.min(+p.dataset.w, innerWidth - 16); p.style.width = w + 'px'; p.style.top = r.bottom + 6 + 'px'; p.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; if (p.id === 'ptime') p.innerHTML = timeText(); }, true);
-addEventListener('visibilitychange', () => { if (document.hidden) { lap(); stash(); } });
+addEventListener('visibilitychange', () => { if (document.hidden) { lap(); stash(); gsync(); } else if (!run) gsync(); });
 addEventListener('pagehide', () => { lap(); stash(); });
 
 app.style.setProperty('--fz', fz); loadAI(); recount(); if (window.START) join(window.START); size = SIZES.includes(size) ? size : 10;
 const saved = LS.get('nmat-run') || window.claude?.hot?.data?.run;
 if (saved?.parts?.every(p => p.keys.every(item))) { run = saved; last = Date.now(); paintRun(true); } else paint(true);
 window.claude?.hot?.snapshot?.(() => ({ run }));
-setInterval(tick, 1000); connect();
+setInterval(tick, 1000); connect(); gsync();
 }
